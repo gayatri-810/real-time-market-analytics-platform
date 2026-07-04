@@ -4,6 +4,12 @@ Project Configuration File
 Stores all configurable settings used across the ETL pipeline.
 """
 
+import os
+from dotenv import load_dotenv
+
+# Load environment variables from a .env file
+load_dotenv()
+
 # ==========================================
 # STOCK CONFIGURATION
 # ==========================================
@@ -24,11 +30,11 @@ PERIOD = "1y"
 # DATABASE CONFIGURATION
 # ==========================================
 
-SERVER = r"localhost\SQLEXPRESS"
+SERVER = os.getenv("DB_SERVER", r"localhost\SQLEXPRESS")
 
-DATABASE = "MarketAnalyticsDB"
+DATABASE = os.getenv("DB_DATABASE", "MarketAnalyticsDB")
 
-TABLE_NAME = "Market_Data"
+TABLE_NAME = os.getenv("DB_TABLE_NAME", "Market_Data")
 
 # ==========================================
 # FILE PATHS

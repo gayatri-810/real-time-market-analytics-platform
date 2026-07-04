@@ -66,33 +66,22 @@ def load_to_sql(df):
 
         if len(existing_df) > 0:
 
-            existing_keys = set(
+            # Standardize Date formats for robust matching
+            df_temp = df.copy()
+            df_temp["Date"] = pd.to_datetime(df_temp["Date"])
 
-                zip(
+            existing_temp = existing_df.copy()
+            existing_temp["Date"] = pd.to_datetime(existing_temp["Date"])
 
-                    existing_df["Date"],
-
-                    existing_df["Stock_Name"]
-
-                )
-
+            # Vectorized search using MultiIndex hashing
+            existing_index = pd.MultiIndex.from_frame(
+                existing_temp[["Date", "Stock_Name"]]
+            )
+            df_index = pd.MultiIndex.from_frame(
+                df_temp[["Date", "Stock_Name"]]
             )
 
-            new_df = df[
-
-                ~df.apply(
-
-                    lambda row:
-
-                    (row["Date"], row["Stock_Name"])
-
-                    in existing_keys,
-
-                    axis=1
-
-                )
-
-            ]
+            new_df = df[~df_index.isin(existing_index)].copy()
 
         else:
 
