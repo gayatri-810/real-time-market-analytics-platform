@@ -48,7 +48,7 @@ def main():
 
     # --------------------------------
 
-    validate_data(
+    market_data_clean = validate_data(
 
         market_data_clean
 

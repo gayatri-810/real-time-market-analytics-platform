@@ -32,20 +32,24 @@ def extract_data() -> pd.DataFrame:
 
     all_data = []
 
-    try:
-
-        for stock in STOCKS:
-
+    for stock in STOCKS:
+        try:
             logger.info(f"Downloading {stock}")
-
             data = yf.Ticker(stock).history(
                 period=PERIOD
             )
-
+            if data.empty:
+                logger.warning(f"No data returned for ticker {stock}")
+                continue
             data["Stock_Name"] = stock
-
             all_data.append(data)
+        except Exception as ticker_error:
+            logger.warning(f"Failed to download {stock}: {ticker_error}")
 
+    if not all_data:
+        raise ValueError("Extraction failed for all stocks. No data retrieved.")
+
+    try:
         market_data = pd.concat(
             all_data,
             ignore_index=False
@@ -71,7 +75,7 @@ def extract_data() -> pd.DataFrame:
     except Exception as error:
 
         logger.exception(
-            f"Extraction Failed : {error}"
+            f"Extraction compilation failed: {error}"
         )
 
         raise
